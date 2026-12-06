@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آلة حاسبة ذكية</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 24px;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .display {
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: left;
+            direction: ltr;
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+
+        .history {
+            color: #94a3b8;
+            font-size: 1rem;
+            min-height: 24px;
+            word-break: break-all;
+        }
+
+        .current {
+            color: #f8fafc;
+            font-size: 2.2rem;
+            font-weight: 700;
+            word-break: break-all;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            direction: ltr;
+        }
+
+        button {
+            background: rgba(51, 65, 85, 0.6);
+            border: none;
+            border-radius: 14px;
+            color: #f8fafc;
+            font-size: 1.3rem;
+            font-weight: 600;
+            padding: 18px 0;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        button:hover {
+            background: rgba(71, 85, 105, 0.8);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .operator {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+        }
+
+        .operator:hover {
+            background: rgba(59, 130, 246, 0.35);
+        }
+
+        .clear {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        .clear:hover {
+            background: rgba(239, 68, 68, 0.35);
+        }
+
+        .equals {
+            background: #3b82f6;
+            color: #fff;
+            grid-column: span 2;
+        }
+
+        .equals:hover {
+            background: #2563eb;
+        }
+
+        .credit {
+            text-align: center;
+            margin-top: 18px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* نافذة التنبيه المنبثقة */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-box {
+            background: #1e293b;
+            border: 2px solid #f59e0b;
+            border-radius: 24px;
+            padding: 32px 24px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            animation: popUp 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 12px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fbbf24;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .modal-subtitle {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-sleep {
+            background: #f59e0b;
+            color: #0f172a;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border-radius: 12px;
+            flex: 1;
+        }
+
+        .btn-sleep:hover {
+            background: #d97706;
+        }
+
+        .btn-stay {
+            background: #334155;
+            color: #e2e8f0;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            border-radius: 12px;
+        }
+
+        /* شاشة النوم */
+        .sleep-screen {
+            position: fixed;
+            inset: 0;
+            background: #020617;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .sleep-screen h2 {
+            font-size: 2rem;
+            color: #94a3b8;
+            margin-top: 15px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes popUp {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="display">
+            <div class="history" id="history"></div>
+            <div class="current" id="display">0</div>
+        </div>
+        <div class="buttons">
+            <button class="clear" onclick="clearAll()">C</button>
+            <button class="operator" onclick="deleteLast()">⌫</button>
+            <button class="operator" onclick="appendOperator('%')">%</button>
+            <button class="operator" onclick="appendOperator('/')">÷</button>
+
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('*')">×</button>
+
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperator('-')">-</button>
+
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+
+            <button onclick="appendNumber('0')">0</button>
+            <button onclick="appendNumber('.')">.</button>
+            <button class="equals" onclick="calculate()">=</button>
+        </div>
+        <div class="credit">تطوير يوسف المالكي</div>
+    </div>
+
+    <!-- نافذة تنبيه 67 -->
+    <div class="modal-overlay" id="sleepModal">
+        <div class="modal-box">
+            <div class="modal-emoji">😴🎒</div>
+            <div class="modal-title">يلا روح نام بكره وراك مدرسة!</div>
+            <div class="modal-subtitle">كفاية مذاكرة وحسابات لليوم، الوقت تأخر.</div>
+            <div class="modal-actions">
+                <button class="btn-sleep" onclick="goToSleep()">حاضر، رايح أنام</button>
+                <button class="btn-stay" onclick="closeModal()">بكمل شوي</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة إطفاء الأنوار -->
+    <div class="sleep-screen" id="sleepScreen" onclick="wakeUp()">
+        <div style="font-size: 4rem;">🌙💤</div>
+        <h2>تصبح على خير!</h2>
+        <p style="color: #475569; margin-top: 10px;">(اضغط في أي مكان للاستيقاظ)</p>
+    </div>
+
+    <script>
+        let currentInput = '0';
+        let historyText = '';
+        let shouldResetScreen = false;
+        let lastTriggered67 = false;
+
+        const displayElement = document.getElementById('display');
+        const historyElement = document.getElementById('history');
+        const sleepModal = document.getElementById('sleepModal');
+        const sleepScreen = document.getElementById('sleepScreen');
+
+        function updateDisplay() {
+            displayElement.textContent = currentInput;
+            historyElement.textContent = historyText;
+            checkSixSeven();
+        }
+
+        // التحقق من كتابة 6 و 7
+        function checkSixSeven() {
+            if (currentInput.includes('67') && !lastTriggered67) {
+                lastTriggered67 = true;
+                setTimeout(() => {
+                    sleepModal.style.display = 'flex';
+                }, 150);
+            } else if (!currentInput.includes('67')) {
+                lastTriggered67 = false;
+            }
+        }
+
+        function appendNumber(num) {
+            if (shouldResetScreen) {
+                currentInput = '';
+                shouldResetScreen = false;
+            }
+            if (num === '.' && currentInput.includes('.')) return;
+            if (currentInput === '0' && num !== '.') {
+                currentInput = num;
+            } else {
+                currentInput += num;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            shouldResetScreen = false;
+            const lastChar = currentInput.slice(-1);
+            if (['+', '-', '*', '/', '%'].includes(lastChar)) {
+                currentInput = currentInput.slice(0, -1) + op;
+            } else {
+                currentInput += op;
+            }
+            updateDisplay();
+        }
+
+        function clearAll() {
+            currentInput = '0';
+            historyText = '';
+            lastTriggered67 = false;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentInput.length === 1 || currentInput === 'خطأ') {
+                currentInput = '0';
+            } else {
+                currentInput = currentInput.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                historyText = currentInput + ' =';
+                // استبدال النسبة المئوية إن وجدت
+                let expression = currentInput.replace(/%/g, '/100');
+                let result = eval(expression);
+                
+                if (!isFinite(result) || isNaN(result)) {
+                    currentInput = 'خطأ';
+                } else {
+                    currentInput = String(Number(result.toFixed(8)));
+                }
+                shouldResetScreen = true;
+                updateDisplay();
+            } catch {
+                currentInput = 'خطأ';
+                shouldResetScreen = true;
+                updateDisplay();
+            }
+        }
+
+        function closeModal() {
+            sleepModal.style.display = 'none';
+        }
+
+        function goToSleep() {
+            sleepModal.style.display = 'none';
+            sleepScreen.style.display = 'flex';
+        }
+
+        function wakeUp() {
+            sleepScreen.style.display = 'none';
+            clearAll();
+        }
+
+        // دعم لوحة المفاتيح
+        document.addEventListener('keydown', (e) => {
+            if (sleepModal.style.display === 'flex') {
+                if (e.key === 'Escape' || e.key === 'Enter') closeModal();
+                return;
+            }
+            if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+            if (e.key === '.') appendNumber('.');
+            if (['+', '-', '*', '/', '%'].includes(e.key)) appendOperator(e.key);
+            if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                calculate();
+            }
+            if (e.key === 'Backspace') deleteLast();
+            if (e.key === 'Escape') clearAll();
+        });
+    </script>
+</body>
+</html>
